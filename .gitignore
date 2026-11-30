@@ -1,0 +1,12 @@
+# Secrets
+.env
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+# Python
+__pycache__/
+.venv/
+venv/
+# Données générées
+data/output/
