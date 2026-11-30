@@ -1,0 +1,36 @@
+name: dataplatform
+
+services:
+  postgres:
+    image: postgres:16.4            # version précise, pas "latest"
+    container_name: postgres
+    restart: unless-stopped         # redémarre tout seul en cas de crash
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}         # lu depuis .env
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+      APP_DB_PASSWORD: ${APP_DB_PASSWORD}
+    volumes:
+      - pg_data:/var/lib/postgresql/data            # les données survivent au redémarrage
+      - ./postgres/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 512M
+    networks:
+      - platform
+    # Pas de "ports:" : la base n'est accessible que depuis le réseau Docker
+
+volumes:
+  pg_data:
+
+networks:
+  platform:
+    name: dataplatform_net
+    external: true      # créé par Terraform, Compose ne le gère pas

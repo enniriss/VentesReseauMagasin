@@ -1,0 +1,7 @@
+#!/bin/bash
+set -e
+psql -v ON_ERROR_STOP=1 --username "$POSTGRES_USER" --dbname "$POSTGRES_DB" <<-EOSQL
+  CREATE USER app_user WITH PASSWORD '${APP_DB_PASSWORD}';
+  GRANT CONNECT ON DATABASE ${POSTGRES_DB} TO app_user;
+  GRANT USAGE, CREATE ON SCHEMA public TO app_user;
+EOSQL
